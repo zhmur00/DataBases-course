@@ -1,0 +1,85 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}панель управления{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Панель управления</h2>
+
+<div class="row mb-4">
+    <!-- Карточка 1: Заказы -->
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Управление заказами</h5>
+                <p class="card-text text-muted">Просмотр, изменение статусов и удаление заказов.</p>
+                <a href="{{url_for('admin.orders.index')}}" class="btn btn-primary">перейти к заказам</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Карточка 2: Каталог -->
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Управление каталогом</h5>
+                <p class="card-text text-muted">Добавление, редактирование и архивация товаров.</p>
+                <a href="{{ url_for('admin.catalog.index') }}" class="btn btn-primary">перейти к каталогу</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 3: Клиенты -->
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">База клиентов</h5>
+                <p class="card-text text-muted">Просмотр, редактирование данных и удаление клиентов.</p>
+                <a href="{{ url_for('admin.clients.index') }}" class="btn btn-primary">перейти к клиентам</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- БЛОК АНАЛИТИКИ -->
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Топ-5 товаров по продажам</h5>
+        <form method="GET" action="{{ url_for('admin.dashboard.index') }}" class="d-flex align-items-center mb-0">
+            <label class="me-2 text-nowrap">Период:</label>
+            <select name="period" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="week" {% if current_period == 'week' %}selected{% endif %}>За последнюю неделю</option>
+                <option value="month" {% if current_period == 'month' %}selected{% endif %}>За последний месяц</option>
+                <option value="half_year" {% if current_period == 'half_year' %}selected{% endif %}>За последние полгода</option>
+                <option value="year" {% if current_period == 'year' %}selected{% endif %}>За последний год</option>
+            </select>
+        </form>
+    </div>
+    <div class="card-body">
+        {% if top_products %}
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Модель</th>
+                        <th>Бренд</th>
+                        <th>Продано (шт.)</th>
+                        <th>Выручка (₽)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in top_products %}
+                    <tr>
+                        <td>{{ p.model }}</td>
+                        <td>{{ p.brand }}</td>
+                        <td>{{ p.total_quantity_sold }}</td>
+                        <!-- Форматирование суммы: 150 000.00 -->
+                        <td>{{ "{:,.2f}".format(p.total_revenue).replace(',', ' ') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-info mb-0">За выбранный период пока нет данных о продажах или товары не найдены.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}редактирование профиля{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <h2 class="mb-4">редактирование данных</h2>
+        
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">ФИО</label>
+                <input type="text" name="fio" class="form-control" value="{{ client.fio }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Дата рождения</label>
+                <input type="date" name="bd" class="form-control" value="{{ client.bd }}">
+                <div class="form-text">указывайте дату рождения, чтобы получать скидки!</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Адрес доставки</label>
+                <input type="text" name="address" class="form-control" value="{{ client.address }}" placeholder="г. Москва, ул. Пушкина, д. 1">
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('profile.profile') }}" class="btn btn-outline-secondary">назад в корзину</a>
+                <button type="submit" class="btn btn-primary">сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

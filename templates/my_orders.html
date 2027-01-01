@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Мои заказы</h2>
+        <a href="{{ url_for('profile.profile') }}" class="btn btn-outline-secondary">Назад в профиль</a>
+    </div>
+
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>№ заказа</th>
+                        <th>Дата</th>
+                        <th>Статус</th>
+                        <th>Товары (шт.)</th>
+                        <th>Доставка</th>
+                        <th>Итого</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><strong>#{{ o.order_num }}</strong></td>
+                        <td>{{ o.order_date.strftime('%d.%m.%Y %H:%M') }}</td>
+                        <td>
+                            {% if o.status == 'new' %}<span class="badge bg-primary">Ожидает оплаты</span>
+                            {% elif o.status == 'paid' %}<span class="badge bg-info text-dark">Оплачен</span>
+                            {% elif o.status == 'shipped' %}<span class="badge bg-warning text-dark">В пути</span>
+                            {% elif o.status == 'done' %}<span class="badge bg-success">Доставлен</span>
+                            {% elif o.status == 'cancelled' %}<span class="badge bg-danger">Отменен</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ o.items_count }}</td>
+                        <td>{{ 'Да' if o.is_delivery else 'Нет' }}</td>
+                        <td>{{ "{:,.2f}".format(o.total_sum).replace(',', ' ') }} ₽</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            У вас пока нет оформленных заказов.
+            <a href="{{ url_for('catalog.catalog') }}" class="alert-link">Перейти в каталог</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

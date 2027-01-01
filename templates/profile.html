@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}личный кабинет{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">личный кабинет</h2>
+    <!-- Новая кнопка для перехода к истории заказов -->
+    <a href="{{ url_for('profile.my_orders') }}" class="btn btn-outline-primary">
+        Мои заказы
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">данные получателя</h5>
+        <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-sm btn-outline-primary">редактировать</a>
+    </div>
+    <div class="card-body">
+        <p class="mb-1"><strong>ФИО:</strong> {{ client_fio or 'не указано' }}</p>
+        <p class="mb-0">
+            <strong>Адрес доставки:</strong> 
+            {% if client_address %}
+                {{ client_address }}
+            {% else %}
+                <span class="text-danger">не указан (вы не сможете выбрать доставку)</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">корзина</h5>
+        {% if cart %}
+        <form method="post" action="{{ url_for('profile.clear_cart') }}" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-danger">очистить корзину</button>
+        </form>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if not cart %}
+            <p class="text-muted mb-0">ваша корзина пуста. <a href="{{ url_for('catalog.catalog') }}">перейти в каталог</a></p>
+        {% else %}
+            <form method="post" action="{{ url_for('profile.checkout') }}">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>модель</th>
+                            <th class="text-end">цена</th>
+                            <th class="text-center" style="width: 150px;">кол-во</th>
+                            <th class="text-end">сумма</th>
+                            <th class="text-center">удалить</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for model, item in cart.items() %}
+                        <tr>
+                            <td>{{ item.model }}</td>
+                            <td class="text-end">{{ '%.2f'|format(item.price) }} ₽</td>
+                            <td>
+                                <!-- Кнопки управления количеством -->
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <form action="{{ url_for('profile.update_cart_quantity', model=item.model) }}" method="POST" class="m-0">
+                                        <input type="hidden" name="action" value="minus">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2">-</button>
+                                    </form>
+                                    
+                                    <span class="mx-2">{{ item.quantity }}</span>
+                                    
+                                    <form action="{{ url_for('profile.update_cart_quantity', model=item.model) }}" method="POST" class="m-0">
+                                        <input type="hidden" name="action" value="plus">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2">+</button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td class="text-end">{{ '%.2f'|format(item.price * item.quantity) }} ₽</td>
+                            <td class="text-center">
+                                <!-- Кнопка удаления конкретного товара -->
+                                <form action="{{ url_for('profile.remove_from_cart', model=item.model) }}" method="POST" class="m-0">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить из корзины">✕</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        {% if discount_applied %}
+                        <tr>
+                            <th colspan="4" class="text-end text-muted">базовая сумма:</th>
+                            <th class="text-end text-muted text-decoration-line-through">{{ '%.2f'|format(base_total) }} ₽</th>
+                        </tr>
+                        <tr>
+                            <th colspan="4" class="text-end text-success">скидка:</th>
+                            <th class="text-end text-success">-{{ '%.2f'|format(base_total - final_total) }} ₽</th>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th colspan="4" class="text-end fs-5">итого к оплате:</th>
+                            <th class="text-end fs-5">{{ '%.2f'|format(final_total) }} ₽</th>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="mt-4 p-3 bg-light rounded border">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_delivery" value="1" id="is_delivery"
+                               {% if not client_address %}disabled{% endif %}>
+                        <label class="form-check-label" for="is_delivery">
+                            Нужна доставка по адресу
+                            {% if not client_address %}
+                                <span class="text-danger small">(укажите адрес в профиле)</span>
+                            {% endif %}
+                        </label>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-success btn-lg">оформить заказ</button>
+                    </div>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

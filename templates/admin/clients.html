@@ -1,0 +1,55 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>База клиентов</h2>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<table class="table table-bordered table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Телефон</th>
+            <th>ФИО</th>
+            <th>Дата рождения</th>
+            <th>Адрес доставки</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in clients %}
+        <tr>
+            <form action="{{ url_for('admin.clients.update_client', phone=c.client_phone) }}" method="POST">
+                <td>{{ c.client_phone }}</td>
+                <td>
+                    <input type="text" name="fio" value="{{ c.client_fio }}" class="form-control form-control-sm" required>
+                </td>
+                <td>
+                    <input type="date" name="bd" value="{{ c.client_bd or '' }}" class="form-control form-control-sm">
+                </td>
+                <td>
+                    <input type="text" name="address" value="{{ c.client_address or '' }}" class="form-control form-control-sm">
+                </td>
+                <td>
+                    <button type="submit" class="btn btn-sm btn-primary">Сохранить</button>
+            </form>
+                    
+                    <form action="{{ url_for('admin.clients.anonymize_client', phone=c.client_phone) }}" method="POST" class="d-inline" onsubmit="return confirm('Вы уверены, что хотите удалить клиента? Все его заказы будут перенесены на анонимного пользователя.');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Забыть</button>
+                    </form>
+                </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

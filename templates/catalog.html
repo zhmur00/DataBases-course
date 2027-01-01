@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}каталог товаров{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">каталог товаров</h2>
+
+{% if not products %}
+    <div class="alert alert-info">пока нет доступных товаров</div>
+{% else %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>модель</th>
+                <th>тип</th>
+                <th>бренд</th>
+                <th class="text-end">цена</th>
+                <th>гарантия</th>
+                <th>наличие</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in products %}
+            <tr>
+                <td>{{ p.model }}</td>
+                <td>{{ p.product_type }}</td>
+                <td>{{ p.brand }}</td>
+                <td class="text-end">{{ '%.2f'|format(p.price) }} ₽</td>
+                <td>
+                    {% if p.guarantee %}
+                        {{ p.guarantee }} мес.
+                    {% else %}
+                        <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.in_stock %}
+                        <span class="badge bg-success">в наличии</span>
+                    {% else %}
+                        <span class="badge bg-secondary">нет в наличии</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    {% if p.in_stock %}
+                        {% if not session.user_id %}
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-primary">в корзину</a>
+                        {% elif session.role == 'client' %}
+                            <form method="post" action="{{ url_for('catalog.add_to_cart', model=p.model) }}" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-primary">в корзину</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <button type="button" class="btn btn-sm btn-secondary" disabled>нет</button>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

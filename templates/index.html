@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}главная{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="mb-3">добро пожаловать в магазин бытовой техники</h1>
+    <p class="lead mb-4">выберите нужную технику в нашем каталоге</p>
+    <a href="{{ url_for('catalog.catalog') }}" class="btn btn-primary btn-lg">перейти в каталог</a>
+</div>
+{% endblock %}
